@@ -15,6 +15,12 @@ const profileLinks = [
 
 const introTags = ['software', 'security', 'design taste', 'hamden / nyc']
 
+const portfolioNotes = [
+  ['01', 'resume preview'],
+  ['02', 'linkedin profile'],
+  ['03', 'github work'],
+]
+
 const quickFacts = [
   ['Based', 'NY / CT'],
   ['Degree', 'CS B.S. 2026'],
@@ -33,19 +39,22 @@ const experienceItems = [
     role: 'Founder & Engineer',
     place: 'SaloStack',
     time: 'May 2026 - Present',
-    detail: 'Freelance software work for small businesses: client websites, app demos, practical builds, and clear project handoff.',
+    detail:
+      'Freelance software work for small businesses: client websites, app demos, practical builds, and clear project handoff.',
   },
   {
     role: 'Summer Analyst',
     place: 'Options Group',
     time: 'June 2025 - Aug 2025',
-    detail: 'Researched capital markets and technical talent pools to support executive search strategy and internal decision-making.',
+    detail:
+      'Researched capital markets and technical talent pools to support executive search strategy and internal decision-making.',
   },
   {
     role: 'Undergraduate Research Assistant',
     place: 'Quinnipiac Psychology',
     time: 'Nov 2024 - Jan 2025',
-    detail: 'Programmed and repaired Arduino/C++ actuator systems used in behavioral neuroscience research.',
+    detail:
+      'Programmed and repaired Arduino/C++ actuator systems used in behavioral neuroscience research.',
   },
 ]
 
@@ -54,25 +63,29 @@ const projectItems = [
     title: 'AI-DJ',
     label: 'real-time audio controller',
     meta: 'Python / React / JavaScript / DuckDB / Ollama',
-    detail: 'A real-time audio controller for smoother playlist transitions, queue suggestions, and AI-assisted set planning.',
+    detail:
+      'A real-time audio controller for smoother playlist transitions, queue suggestions, and AI-assisted set planning.',
   },
   {
     title: 'FitAI',
     label: 'award-winning fitness dashboard',
     meta: 'Python / Flask / JavaScript / SQLite',
-    detail: 'Hackathon fitness dashboard for calorie, macro, and gym progress tracking. Won 3rd place overall and an attractive design award.',
+    detail:
+      'Hackathon fitness dashboard for calorie, macro, and gym progress tracking. Won 3rd place overall and an attractive design award.',
   },
   {
     title: 'Trivia Game',
     label: 'client-server game',
     meta: 'Java / TCP/IP',
-    detail: 'Client-server trivia game built for multiple players on the same network with real-time scoring and session reliability work.',
+    detail:
+      'Client-server trivia game built for multiple players on the same network with real-time scoring and session reliability work.',
   },
   {
     title: 'Dream Quest',
     label: '2D RPG prototype',
     meta: 'Java / Git / Agile',
-    detail: 'A playable 2D RPG prototype with quests, combat, story navigation, and release planning through small team updates.',
+    detail:
+      'A playable 2D RPG prototype with quests, combat, story navigation, and release planning through small team updates.',
   },
 ]
 
@@ -84,7 +97,14 @@ const tickerItems = [
   'taste matters',
 ]
 
-function PageChrome({ showNav, onResumeClick }) {
+const fieldNotes = [
+  ['01', 'clean systems'],
+  ['02', 'visual taste'],
+  ['03', 'security mindset'],
+  ['04', 'practical delivery'],
+]
+
+function PageChrome({ showNav, showProfileLinks, onResumeClick }) {
   return (
     <>
       <span
@@ -104,22 +124,24 @@ function PageChrome({ showNav, onResumeClick }) {
         </nav>
       )}
 
-      <nav className="profile-links" aria-label="Profile links">
-        <button type="button" onClick={onResumeClick}>
-          resume -&gt;
-        </button>
+      {showProfileLinks && (
+        <nav className="profile-links" aria-label="Profile links">
+          <button type="button" onClick={onResumeClick}>
+            resume -&gt;
+          </button>
 
-        {profileLinks.map((link) => (
-          <a
-            key={link.label}
-            href={link.href}
-            target={link.href.startsWith('http') ? '_blank' : undefined}
-            rel={link.href.startsWith('http') ? 'noreferrer' : undefined}
-          >
-            {link.label}
-          </a>
-        ))}
-      </nav>
+          {profileLinks.map((link) => (
+            <a
+              key={link.label}
+              href={link.href}
+              target={link.href.startsWith('http') ? '_blank' : undefined}
+              rel={link.href.startsWith('http') ? 'noreferrer' : undefined}
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
+      )}
 
       <div className="dot-stack" aria-hidden="true">
         <span />
@@ -155,53 +177,89 @@ function ResumeModal({ onClose }) {
   )
 }
 
-function IntroScreen({ isTransitioning, onExplore }) {
+function IntroScreen({ isTransitioning, onExplore, onResumeClick }) {
   return (
     <main
-      className={`intro-screen${isTransitioning ? ' is-transitioning' : ''}`}
-      aria-label="Portfolio intro"
+      className={`intro-screen selection-screen${isTransitioning ? ' is-transitioning' : ''}`}
+      aria-label="Portfolio welcome selection"
     >
-      <div className="floating-mark mark-one" aria-hidden="true">
-        東京
-      </div>
-      <div className="floating-mark mark-two" aria-hidden="true">
-        2026
-      </div>
-      <div className="floating-mark mark-three" aria-hidden="true">
-        SMS
-      </div>
+      <div className="selection-frame" style={{ '--logo-src': `url(${starLogo})` }}>
+        <header className="selection-name" aria-label="Sebastian Michael Salazar">
+          <span>Sebastian Michael</span>
+          <strong>Salazar</strong>
+        </header>
 
-      <section className="intro-stack">
-        <p className="intro-kicker">Konnichiwa / portfolio launch room</p>
-        <div className="intro-copy">
-          <h1>
-            <span>Sebastian</span>
-            <span>Salazar</span>
-          </h1>
-          <p>full-stack software / cybersecurity / design-minded builder</p>
-        </div>
+        <section className="choice-panel portfolio-choice" aria-labelledby="portfolio-choice-title">
+          <div className="panel-noise" aria-hidden="true" />
+          <p className="choice-kicker">portfolio / direct links</p>
+          <h1 id="portfolio-choice-title">Portfolio</h1>
+          <p className="choice-copy">
+            The quick recruiter lane: resume, LinkedIn, GitHub, and the clean proof that
+            I can build, communicate, and ship.
+          </p>
 
-        <div className="intro-visual">
-          <div className="circle-stamp" aria-hidden="true">
-            札
+          <div className="portfolio-link-grid" aria-label="Portfolio links">
+            <button type="button" onClick={onResumeClick}>
+              resume -&gt;
+            </button>
+            <a href="https://www.linkedin.com/in/smscs/" target="_blank" rel="noreferrer">
+              linkedin -&gt;
+            </a>
+            <a href="https://github.com/sms-cs" target="_blank" rel="noreferrer">
+              github -&gt;
+            </a>
           </div>
-          <img className="center-person" src={laptopPerson} alt="Person sitting with a laptop" />
-          <div className="tag-row" aria-label="Portfolio tags">
+
+          <div className="portfolio-notes" aria-hidden="true">
+            {portfolioNotes.map(([number, label]) => (
+              <span key={label}>
+                <b>{number}</b>
+                {label}
+              </span>
+            ))}
+          </div>
+
+          <div className="portfolio-tags" aria-label="Portfolio tags">
             {introTags.map((tag) => (
               <span key={tag}>{tag}</span>
             ))}
           </div>
-        </div>
+        </section>
 
-        <button
-          className="explore-link"
-          type="button"
-          onClick={onExplore}
-          disabled={isTransitioning}
-        >
-          explore -&gt;
-        </button>
-      </section>
+        <section className="choice-panel explore-choice" aria-labelledby="explore-choice-title">
+          <div className="collage-type" aria-hidden="true">
+            <span>SMS</span>
+            <span>JP-01</span>
+            <span>ENTER</span>
+          </div>
+          <div className="ripped-strip" aria-hidden="true" />
+          <div className="eye-bars" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </div>
+
+          <p className="choice-kicker">experimental page / current build</p>
+          <h2 id="explore-choice-title">Explore the Site</h2>
+          <p className="choice-copy">
+            Opens the main portfolio build: projects, experience, profile notes, and the
+            stranger visual system I am still shaping.
+          </p>
+
+          <div className="laptop-stage">
+            <img className="choice-laptop" src={laptopPerson} alt="Person sitting with a laptop" />
+          </div>
+
+          <button
+            className="enter-site-link"
+            type="button"
+            onClick={onExplore}
+            disabled={isTransitioning}
+          >
+            enter site -&gt;
+          </button>
+        </section>
+      </div>
     </main>
   )
 }
@@ -209,6 +267,12 @@ function IntroScreen({ isTransitioning, onExplore }) {
 function ExploreScreen({ onResumeClick }) {
   return (
     <main className="empty-screen explore-screen" aria-label="Portfolio content">
+      <div className="site-atmosphere" aria-hidden="true">
+        <span className="atmosphere-eye" />
+        <span className="atmosphere-paper" />
+        <span className="atmosphere-number">7</span>
+      </div>
+
       <div className="explore-shell">
         <section className="explore-hero" id="about">
           <div className="explore-hero-copy">
@@ -231,6 +295,11 @@ function ExploreScreen({ onResumeClick }) {
           </div>
 
           <div className="explore-hero-visual" aria-hidden="true">
+            <div className="hero-portrait-card">
+              <span />
+              <span />
+              <span />
+            </div>
             <div className="poster-stack">
               <span>BUILD</span>
               <span>SHIP</span>
@@ -257,6 +326,21 @@ function ExploreScreen({ onResumeClick }) {
           ))}
         </ul>
 
+        <section className="field-note-strip" aria-label="Portfolio field notes">
+          <div className="field-note-copy">
+            <p className="eyebrow">field notes / working style</p>
+            <h2>Not just clean. Not just loud.</h2>
+          </div>
+          <div className="field-note-grid">
+            {fieldNotes.map(([number, label]) => (
+              <span key={label}>
+                <b>{number}</b>
+                {label}
+              </span>
+            ))}
+          </div>
+        </section>
+
         <section className="content-section profile-section">
           <p className="section-number">00</p>
           <div>
@@ -279,7 +363,7 @@ function ExploreScreen({ onResumeClick }) {
           </div>
         </section>
 
-        <section className="content-section" id="experience">
+        <section className="content-section experience-section" id="experience">
           <p className="section-number">01</p>
           <div>
             <h2>Experience</h2>
@@ -298,7 +382,7 @@ function ExploreScreen({ onResumeClick }) {
           </div>
         </section>
 
-        <section className="content-section" id="projects">
+        <section className="content-section projects-section" id="projects">
           <p className="section-number">02</p>
           <div>
             <h2>Selected work</h2>
@@ -358,11 +442,19 @@ function App() {
 
   return (
     <>
-      <PageChrome showNav={isExploring} onResumeClick={() => setIsResumeOpen(true)} />
+      <PageChrome
+        showNav={isExploring}
+        showProfileLinks={isExploring}
+        onResumeClick={() => setIsResumeOpen(true)}
+      />
       {isExploring ? (
         <ExploreScreen onResumeClick={() => setIsResumeOpen(true)} />
       ) : (
-        <IntroScreen isTransitioning={isTransitioning} onExplore={handleExplore} />
+        <IntroScreen
+          isTransitioning={isTransitioning}
+          onExplore={handleExplore}
+          onResumeClick={() => setIsResumeOpen(true)}
+        />
       )}
       {isResumeOpen && <ResumeModal onClose={() => setIsResumeOpen(false)} />}
     </>

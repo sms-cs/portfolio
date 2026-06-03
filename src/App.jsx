@@ -1,464 +1,408 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import centerStreet from './assets/selection-center-street.jpg'
 import laptopPerson from './assets/laptop-person-clean.png'
+import starFaceArt from './assets/star-face-art.jpg'
 import starLogo from './assets/top-left-logo.png'
+import starMouthArt from './assets/star-mouth-art.jpg'
 import './App.css'
-
-const navItems = ['About', 'Experience', 'Projects', 'Contacts']
 
 const resumeUrl = `${import.meta.env.BASE_URL}resume_sms.pdf`
 const resumePreviewUrl = `${import.meta.env.BASE_URL}resume-preview.png`
 
-const profileLinks = [
-  { label: 'linkedin ->', href: 'https://www.linkedin.com/in/smscs/' },
-  { label: 'github ->', href: 'https://github.com/sms-cs' },
+const socialLinks = [
+  { label: 'resume', href: resumeUrl, isButton: true },
+  { label: 'linkedin', href: 'https://www.linkedin.com/in/smscs/' },
+  { label: 'github', href: 'https://github.com/sms-cs' },
 ]
 
-const introTags = ['software', 'security', 'design taste', 'hamden / nyc']
+const routes = {
+  portfolio: {
+    eyebrow: 'portfolio route',
+    title: 'Portfolio',
+  },
+  explore: {
+    eyebrow: 'explore route',
+    title: 'Explore',
+  },
+}
 
-const portfolioNotes = [
-  ['01', 'resume preview'],
-  ['02', 'linkedin profile'],
-  ['03', 'github work'],
-]
-
-const quickFacts = [
-  ['Based', 'NY / CT'],
-  ['Degree', 'CS B.S. 2026'],
-  ['Next', 'Cybersecurity M.S. 2027'],
-  ['Stack', 'React / Python / Java'],
-]
-
-const skillRows = [
-  ['Languages', 'Python, Java, C++, JavaScript, SQL, HTML, CSS'],
-  ['Tools', 'React, Flask, SQLite, MySQL, DuckDB, PostgreSQL, AWS, Git, Arduino, Figma'],
-  ['Coursework', 'Algorithms, operating systems, networks, databases, UI design, cryptography'],
-]
-
-const experienceItems = [
+const portfolioSections = [
   {
-    role: 'Founder & Engineer',
-    place: 'SaloStack',
-    time: 'May 2026 - Present',
-    detail:
-      'Freelance software work for small businesses: client websites, app demos, practical builds, and clear project handoff.',
+    number: '01',
+    title: 'About',
+    body: 'Computer science student building toward software engineering, product-minded tools, and clean interfaces with a little personality.',
   },
   {
-    role: 'Summer Analyst',
-    place: 'Options Group',
-    time: 'June 2025 - Aug 2025',
-    detail:
-      'Researched capital markets and technical talent pools to support executive search strategy and internal decision-making.',
+    number: '02',
+    title: 'Experience',
+    body: 'Coursework, technical projects, and early career work will sit here once the full portfolio copy is locked in.',
   },
   {
-    role: 'Undergraduate Research Assistant',
-    place: 'Quinnipiac Psychology',
-    time: 'Nov 2024 - Jan 2025',
-    detail:
-      'Programmed and repaired Arduino/C++ actuator systems used in behavioral neuroscience research.',
+    number: '03',
+    title: 'Projects',
+    body: 'Featured builds, case studies, GitHub links, screenshots, and short technical notes will live in this lane.',
+  },
+  {
+    number: '04',
+    title: 'Contact',
+    body: 'Quick access to resume, LinkedIn, GitHub, and email-ready contact details for recruiters.',
   },
 ]
 
-const projectItems = [
+const exploreCards = [
   {
-    title: 'AI-DJ',
-    label: 'real-time audio controller',
-    meta: 'Python / React / JavaScript / DuckDB / Ollama',
-    detail:
-      'A real-time audio controller for smoother playlist transitions, queue suggestions, and AI-assisted set planning.',
+    id: 'visual-board',
+    title: 'visual board',
+    body: 'A place for references, scans, posters, fashion, old web texture, and weird little interface ideas.',
   },
   {
-    title: 'FitAI',
-    label: 'award-winning fitness dashboard',
-    meta: 'Python / Flask / JavaScript / SQLite',
-    detail:
-      'Hackathon fitness dashboard for calorie, macro, and gym progress tracking. Won 3rd place overall and an attractive design award.',
+    id: 'tools',
+    title: 'tool shelf',
+    body: 'Tiny experiments can live here later: playlists, cursor toys, calculators, notes, or whatever feels useful.',
   },
   {
-    title: 'Trivia Game',
-    label: 'client-server game',
-    meta: 'Java / TCP/IP',
-    detail:
-      'Client-server trivia game built for multiple players on the same network with real-time scoring and session reliability work.',
-  },
-  {
-    title: 'Dream Quest',
-    label: '2D RPG prototype',
-    meta: 'Java / Git / Agile',
-    detail:
-      'A playable 2D RPG prototype with quests, combat, story navigation, and release planning through small team updates.',
+    id: 'notes',
+    title: 'process log',
+    body: 'A loose changelog for what the site is becoming, what inspired it, and what is still under construction.',
   },
 ]
 
-const tickerItems = [
-  'software developer',
-  'cybersecurity student',
-  'native english + spanish',
-  'full-stack projects',
-  'taste matters',
+const storyFrames = [
+  { label: 'photo', detail: 'reference stills' },
+  { label: 'collage', detail: 'cut paper / scan' },
+  { label: 'draw', detail: 'marks and icons' },
+  { label: 'motion', detail: 'mini movie loops' },
 ]
 
-const fieldNotes = [
-  ['01', 'clean systems'],
-  ['02', 'visual taste'],
-  ['03', 'security mindset'],
-  ['04', 'practical delivery'],
-]
-
-function PageChrome({ showNav, showProfileLinks, onResumeClick }) {
+function MixedMediaField({ tone = 'light' }) {
   return (
-    <>
+    <div className={`mixed-media-field mixed-media-field-${tone}`} aria-hidden="true">
+      <span className="media-scrap media-scrap-photo" />
+      <span className="media-scrap media-scrap-paper" />
+      <span className="media-scrap media-scrap-line" />
+      <span className="media-scrap media-scrap-tag">photo / collage / draw</span>
+      <span className="media-scrap media-scrap-frame" />
+    </div>
+  )
+}
+
+function Preloader({ progress }) {
+  return (
+    <main className="preloader-screen" aria-label="Loading portfolio">
       <span
-        className="corner-logo"
+        className="site-mark"
         style={{ '--logo-src': `url(${starLogo})` }}
-        role="img"
-        aria-label="Portfolio logo"
+        aria-hidden="true"
       />
 
-      {showNav && (
-        <nav className="category-list" aria-label="Explore sections">
-          {navItems.map((item) => (
-            <a key={item} href={`#${item.toLowerCase()}`}>
-              {item}
-            </a>
-          ))}
-        </nav>
-      )}
+      <section className="loader-panel">
+        <p>loading site</p>
+        <strong>{String(progress).padStart(3, '0')}%</strong>
+        <div className="loader-track" aria-hidden="true">
+          <span style={{ width: `${progress}%` }} />
+        </div>
+      </section>
+    </main>
+  )
+}
 
-      {showProfileLinks && (
-        <nav className="profile-links" aria-label="Profile links">
-          <button type="button" onClick={onResumeClick}>
-            resume -&gt;
-          </button>
+function SelectionScreen({ onSelect }) {
+  return (
+    <main className="home-screen" aria-label="Choose portfolio or explore">
+      <section className="carousel-stage">
+        <button
+          className="side-bubble side-bubble-left"
+          type="button"
+          onClick={() => onSelect('portfolio')}
+        >
+          <strong>Portfolio</strong>
+          <p>resume, projects, experience, links</p>
+          <img src={starMouthArt} alt="" aria-hidden="true" />
+        </button>
 
-          {profileLinks.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              target={link.href.startsWith('http') ? '_blank' : undefined}
-              rel={link.href.startsWith('http') ? 'noreferrer' : undefined}
-            >
-              {link.label}
-            </a>
-          ))}
-        </nav>
-      )}
+        <section className="center-cover" aria-label="Sebastian Michael Salazar">
+          <div className="cover-logo-badge" aria-hidden="true">
+            <span style={{ '--logo-src': `url(${starLogo})` }} />
+          </div>
 
-      <div className="dot-stack" aria-hidden="true">
-        <span />
-        <span />
-        <span />
-      </div>
-    </>
+          <div className="cover-photo" aria-hidden="true">
+            <img src={centerStreet} alt="" />
+          </div>
+
+          <div className="cover-copy">
+            <small>choose a side to enter</small>
+          </div>
+        </section>
+
+        <button
+          className="side-bubble side-bubble-right"
+          type="button"
+          onClick={() => onSelect('explore')}
+        >
+          <strong>Explore</strong>
+          <p>visual notes, music, references, experiments</p>
+          <img src={starFaceArt} alt="" aria-hidden="true" />
+        </button>
+      </section>
+    </main>
+  )
+}
+
+function LinkCluster({ onResume }) {
+  return (
+    <div className="link-cluster" aria-label="Profile links">
+      {socialLinks.map((link) => {
+        if (link.isButton) {
+          return (
+            <button key={link.label} type="button" onClick={onResume}>
+              {link.label} -&gt;
+            </button>
+          )
+        }
+
+        return (
+          <a key={link.label} href={link.href} target="_blank" rel="noreferrer">
+            {link.label} -&gt;
+          </a>
+        )
+      })}
+    </div>
   )
 }
 
 function ResumeModal({ onClose }) {
   return (
-    <div className="resume-modal" role="dialog" aria-modal="true" aria-labelledby="resume-title">
-      <div className="resume-panel">
-        <header className="resume-panel-header">
-          <h2 id="resume-title">resume preview</h2>
+    <div className="resume-modal" role="dialog" aria-modal="true" aria-label="Resume preview">
+      <div className="resume-modal-card">
+        <div className="resume-modal-top">
+          <p>resume preview</p>
           <button type="button" onClick={onClose}>
-            close -&gt;
+            close
           </button>
-        </header>
-
-        <div className="resume-preview">
-          <img src={resumePreviewUrl} alt="Resume preview" />
         </div>
 
-        <footer className="resume-panel-actions">
-          <a href={resumeUrl} download="Sebastian-Salazar-Resume.pdf">
+        <img src={resumePreviewUrl} alt="Sebastian Salazar resume preview" />
+
+        <div className="resume-modal-actions">
+          <a href={resumeUrl} target="_blank" rel="noreferrer">
+            open pdf -&gt;
+          </a>
+          <a href={resumeUrl} download>
             download -&gt;
           </a>
-        </footer>
+        </div>
       </div>
     </div>
   )
 }
 
-function IntroScreen({ isTransitioning, onExplore, onResumeClick }) {
+function DuckFollower() {
+  const duckRef = useRef(null)
+
+  useEffect(() => {
+    const duck = duckRef.current
+
+    if (!duck) return undefined
+
+    const current = {
+      x: window.innerWidth * 0.72,
+      y: window.innerHeight * 0.58,
+    }
+    const target = { ...current }
+    let animationFrame = 0
+
+    function updateDuckPosition() {
+      current.x += (target.x - current.x) * 0.14
+      current.y += (target.y - current.y) * 0.14
+
+      duck.style.setProperty('--duck-x', `${current.x}px`)
+      duck.style.setProperty('--duck-y', `${current.y}px`)
+      duck.style.setProperty('--duck-flip', target.x < current.x ? '-1' : '1')
+
+      animationFrame = window.requestAnimationFrame(updateDuckPosition)
+    }
+
+    function handlePointerMove(event) {
+      target.x = event.clientX
+      target.y = event.clientY
+    }
+
+    duck.style.setProperty('--duck-x', `${current.x}px`)
+    duck.style.setProperty('--duck-y', `${current.y}px`)
+    window.addEventListener('pointermove', handlePointerMove)
+    animationFrame = window.requestAnimationFrame(updateDuckPosition)
+
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove)
+      window.cancelAnimationFrame(animationFrame)
+    }
+  }, [])
+
   return (
-    <main
-      className={`intro-screen selection-screen${isTransitioning ? ' is-transitioning' : ''}`}
-      aria-label="Portfolio welcome selection"
-    >
-      <div className="selection-frame" style={{ '--logo-src': `url(${starLogo})` }}>
-        <header className="selection-name" aria-label="Sebastian Michael Salazar">
-          <span>Sebastian Michael</span>
-          <strong>Salazar</strong>
-        </header>
-
-        <section className="choice-panel portfolio-choice" aria-labelledby="portfolio-choice-title">
-          <div className="panel-noise" aria-hidden="true" />
-          <p className="choice-kicker">portfolio / direct links</p>
-          <h1 id="portfolio-choice-title">Portfolio</h1>
-          <p className="choice-copy">
-            The quick recruiter lane: resume, LinkedIn, GitHub, and the clean proof that
-            I can build, communicate, and ship.
-          </p>
-
-          <div className="portfolio-link-grid" aria-label="Portfolio links">
-            <button type="button" onClick={onResumeClick}>
-              resume -&gt;
-            </button>
-            <a href="https://www.linkedin.com/in/smscs/" target="_blank" rel="noreferrer">
-              linkedin -&gt;
-            </a>
-            <a href="https://github.com/sms-cs" target="_blank" rel="noreferrer">
-              github -&gt;
-            </a>
-          </div>
-
-          <div className="portfolio-notes" aria-hidden="true">
-            {portfolioNotes.map(([number, label]) => (
-              <span key={label}>
-                <b>{number}</b>
-                {label}
-              </span>
-            ))}
-          </div>
-
-          <div className="portfolio-tags" aria-label="Portfolio tags">
-            {introTags.map((tag) => (
-              <span key={tag}>{tag}</span>
-            ))}
-          </div>
-        </section>
-
-        <section className="choice-panel explore-choice" aria-labelledby="explore-choice-title">
-          <div className="collage-type" aria-hidden="true">
-            <span>SMS</span>
-            <span>JP-01</span>
-            <span>ENTER</span>
-          </div>
-          <div className="ripped-strip" aria-hidden="true" />
-          <div className="eye-bars" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-          </div>
-
-          <p className="choice-kicker">experimental page / current build</p>
-          <h2 id="explore-choice-title">Explore the Site</h2>
-          <p className="choice-copy">
-            Opens the main portfolio build: projects, experience, profile notes, and the
-            stranger visual system I am still shaping.
-          </p>
-
-          <div className="laptop-stage">
-            <img className="choice-laptop" src={laptopPerson} alt="Person sitting with a laptop" />
-          </div>
-
-          <button
-            className="enter-site-link"
-            type="button"
-            onClick={onExplore}
-            disabled={isTransitioning}
-          >
-            enter site -&gt;
-          </button>
-        </section>
-      </div>
-    </main>
+    <div className="duck-follower" ref={duckRef} aria-hidden="true">
+      <span className="duck-shadow" />
+      <span className="duck-tail" />
+      <span className="duck-body">
+        <i className="duck-wing" />
+        <i className="duck-foot duck-foot-left" />
+        <i className="duck-foot duck-foot-right" />
+      </span>
+      <span className="duck-head">
+        <i className="duck-eye" />
+        <i className="duck-beak" />
+      </span>
+    </div>
   )
 }
 
-function ExploreScreen({ onResumeClick }) {
+function PortfolioRoute({ onResume }) {
   return (
-    <main className="empty-screen explore-screen" aria-label="Portfolio content">
-      <div className="site-atmosphere" aria-hidden="true">
-        <span className="atmosphere-eye" />
-        <span className="atmosphere-paper" />
-        <span className="atmosphere-number">7</span>
+    <section className="route-content portfolio-content">
+      <nav className="route-nav" aria-label="Portfolio sections">
+        <a href="#about">About</a>
+        <a href="#experience">Experience</a>
+        <a href="#projects">Projects</a>
+        <a href="#contact">Contact</a>
+      </nav>
+
+      <header className="portfolio-hero">
+        <p>software engineer / portfolio</p>
+        <h1>
+          Hello, my name is
+          <span>Sebastian Salazar.</span>
+        </h1>
+        <small>building clean systems, useful products, and an internet corner that still feels like me.</small>
+        <LinkCluster onResume={onResume} />
+      </header>
+
+      <div className="portfolio-grid">
+        {portfolioSections.map((section) => (
+          <article id={section.title.toLowerCase()} key={section.title} className="portfolio-card">
+            <span>{section.number}</span>
+            <h2>{section.title}</h2>
+            <p>{section.body}</p>
+          </article>
+        ))}
       </div>
+    </section>
+  )
+}
 
-      <div className="explore-shell">
-        <section className="explore-hero" id="about">
-          <div className="explore-hero-copy">
-            <p className="eyebrow">Sebastian Michael Salazar / portfolio</p>
-            <h1>Software with taste, rhythm, and a little weirdness.</h1>
-            <p className="hero-summary">
-              I am a computer science graduate student building full-stack tools,
-              cybersecurity foundations, and interfaces with enough personality to feel
-              human without losing the point.
-            </p>
+function ExploreRoute() {
+  return (
+    <section className="route-content explore-content">
+      <nav className="route-nav explore-nav" aria-label="Explore sections">
+        <a href="#visuals">Visuals</a>
+        <a href="#tools">Tools</a>
+        <a href="#notes">Notes</a>
+      </nav>
 
-            <div className="hero-actions">
-              <button type="button" onClick={onResumeClick}>
-                resume preview -&gt;
-              </button>
-              <a href="https://github.com/sms-cs" target="_blank" rel="noreferrer">
-                github -&gt;
-              </a>
-            </div>
-          </div>
+      <header className="explore-hero">
+        <div>
+          <p>explore / under construction</p>
+          <h1>Nothing to see yet, but the room is open.</h1>
+        </div>
+        <img src={laptopPerson} alt="" aria-hidden="true" />
+      </header>
 
-          <div className="explore-hero-visual" aria-hidden="true">
-            <div className="hero-portrait-card">
-              <span />
-              <span />
-              <span />
-            </div>
-            <div className="poster-stack">
-              <span>BUILD</span>
-              <span>SHIP</span>
-              <span>STUDY</span>
-              <span>STYLE</span>
-            </div>
-            <img src={laptopPerson} alt="" />
-            <p>site still evolving / work is real</p>
-          </div>
-        </section>
+      <section className="mixed-story" id="visuals" aria-label="Mixed media story direction">
+        <div className="mixed-story-copy">
+          <p>mixed media direction</p>
+          <h2>Build the site like a mini movie you keep replaying.</h2>
+          <span>
+            Blend photography, collage, illustration, motion, and little interface toys into
+            a story that still points back to the work.
+          </span>
+        </div>
 
-        <section className="ticker-strip" aria-label="Profile highlights">
-          {tickerItems.map((item) => (
-            <span key={item}>{item}</span>
+        <div className="story-reel" aria-label="Mixed media ingredients">
+          {storyFrames.map((frame) => (
+            <article key={frame.label} className={`story-frame story-frame-${frame.label}`}>
+              <strong>{frame.label}</strong>
+              <span>{frame.detail}</span>
+            </article>
           ))}
-        </section>
+        </div>
+      </section>
 
-        <ul className="quick-facts" aria-label="Quick facts">
-          {quickFacts.map(([label, value]) => (
-            <li key={label}>
-              <span>{label}</span>
-              <strong>{value}</strong>
-            </li>
-          ))}
-        </ul>
-
-        <section className="field-note-strip" aria-label="Portfolio field notes">
-          <div className="field-note-copy">
-            <p className="eyebrow">field notes / working style</p>
-            <h2>Not just clean. Not just loud.</h2>
-          </div>
-          <div className="field-note-grid">
-            {fieldNotes.map(([number, label]) => (
-              <span key={label}>
-                <b>{number}</b>
-                {label}
-              </span>
-            ))}
-          </div>
-        </section>
-
-        <section className="content-section profile-section">
-          <p className="section-number">00</p>
-          <div>
-            <h2>Profile</h2>
-            <div className="profile-grid">
-              <p>
-                I like practical software that still has a point of view: clean systems,
-                clear handoff, useful automation, and interfaces that do not feel cloned
-                from the same template.
-              </p>
-              <div className="skill-list">
-                {skillRows.map(([label, value]) => (
-                  <article key={label}>
-                    <span>{label}</span>
-                    <p>{value}</p>
-                  </article>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="content-section experience-section" id="experience">
-          <p className="section-number">01</p>
-          <div>
-            <h2>Experience</h2>
-            <div className="timeline-list">
-              {experienceItems.map((item) => (
-                <article className="timeline-item" key={`${item.role}-${item.place}`}>
-                  <div>
-                    <h3>{item.role}</h3>
-                    <p>{item.place}</p>
-                  </div>
-                  <time>{item.time}</time>
-                  <p>{item.detail}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="content-section projects-section" id="projects">
-          <p className="section-number">02</p>
-          <div>
-            <h2>Selected work</h2>
-            <div className="project-grid">
-              {projectItems.map((project, index) => (
-                <article className="project-card" key={project.title}>
-                  <div>
-                    <span>{String(index + 1).padStart(2, '0')}</span>
-                    <span>{project.label}</span>
-                  </div>
-                  <h3>{project.title}</h3>
-                  <p className="project-meta">{project.meta}</p>
-                  <p>{project.detail}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="content-section contact-section" id="contacts">
-          <p className="section-number">03</p>
-          <div>
-            <h2>Contact</h2>
-            <p>
-              Still shaping the final site, but the important stuff is live. Reach out for
-              software roles, project ideas, or anything that needs a thoughtful builder
-              who can keep the work organized and make it look considered.
-            </p>
-            <div className="contact-links">
-              <a href="mailto:sebsmike21@gmail.com">email -&gt;</a>
-              <a href="https://www.linkedin.com/in/smscs/" target="_blank" rel="noreferrer">
-                linkedin -&gt;
-              </a>
-            </div>
-          </div>
-        </section>
+      <div className="explore-grid">
+        {exploreCards.map((card, index) => (
+          <article key={card.title} id={card.id} className="explore-card">
+            <span>{String(index + 1).padStart(2, '0')}</span>
+            <h2>{card.title}</h2>
+            <p>{card.body}</p>
+          </article>
+        ))}
       </div>
+    </section>
+  )
+}
+
+function RouteScreen({ route, onBack }) {
+  const routeContent = routes[route]
+  const [isResumeOpen, setIsResumeOpen] = useState(false)
+
+  return (
+    <main className={`route-screen route-screen-${route}`} aria-label={`${routeContent.title} page`}>
+      <span
+        className="site-mark"
+        style={{ '--logo-src': `url(${starLogo})` }}
+        aria-hidden="true"
+      />
+      <MixedMediaField tone={route} />
+
+      {route === 'portfolio' ? (
+        <PortfolioRoute onResume={() => setIsResumeOpen(true)} />
+      ) : (
+        <ExploreRoute />
+      )}
+
+      {route === 'explore' && <DuckFollower />}
+
+      <button className="back-orbit" type="button" onClick={onBack}>
+        <span aria-hidden="true" />
+        back to selection
+      </button>
+
+      {isResumeOpen && <ResumeModal onClose={() => setIsResumeOpen(false)} />}
     </main>
   )
 }
 
 function App() {
-  const [isExploring, setIsExploring] = useState(false)
-  const [isTransitioning, setIsTransitioning] = useState(false)
-  const [isResumeOpen, setIsResumeOpen] = useState(false)
+  const [progress, setProgress] = useState(0)
+  const [isLoaded, setIsLoaded] = useState(false)
+  const [selectedRoute, setSelectedRoute] = useState(null)
 
-  function handleExplore() {
-    if (isTransitioning) return
+  useEffect(() => {
+    const loader = window.setInterval(() => {
+      setProgress((currentProgress) => {
+        const nextProgress = Math.min(
+          100,
+          currentProgress + Math.max(2, Math.round((100 - currentProgress) * 0.18)),
+        )
 
-    setIsTransitioning(true)
+        if (nextProgress === 100) {
+          window.clearInterval(loader)
+          window.setTimeout(() => setIsLoaded(true), 420)
+        }
 
-    window.setTimeout(() => {
-      setIsExploring(true)
-      setIsTransitioning(false)
-    }, 720)
+        return nextProgress
+      })
+    }, 90)
+
+    return () => window.clearInterval(loader)
+  }, [])
+
+  if (!isLoaded) {
+    return <Preloader progress={progress} />
   }
 
-  return (
-    <>
-      <PageChrome
-        showNav={isExploring}
-        showProfileLinks={isExploring}
-        onResumeClick={() => setIsResumeOpen(true)}
-      />
-      {isExploring ? (
-        <ExploreScreen onResumeClick={() => setIsResumeOpen(true)} />
-      ) : (
-        <IntroScreen
-          isTransitioning={isTransitioning}
-          onExplore={handleExplore}
-          onResumeClick={() => setIsResumeOpen(true)}
-        />
-      )}
-      {isResumeOpen && <ResumeModal onClose={() => setIsResumeOpen(false)} />}
-    </>
-  )
+  if (selectedRoute) {
+    return <RouteScreen route={selectedRoute} onBack={() => setSelectedRoute(null)} />
+  }
+
+  return <SelectionScreen onSelect={setSelectedRoute} />
 }
 
 export default App

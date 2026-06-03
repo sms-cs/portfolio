@@ -106,42 +106,71 @@ function Preloader({ progress }) {
   )
 }
 
+function handleSelectionCardMove(event) {
+  const bounds = event.currentTarget.getBoundingClientRect()
+  const x = ((event.clientX - bounds.left) / bounds.width) * 100
+  const y = ((event.clientY - bounds.top) / bounds.height) * 100
+
+  event.currentTarget.style.setProperty('--card-x', `${x}%`)
+  event.currentTarget.style.setProperty('--card-y', `${y}%`)
+}
+
 function SelectionScreen({ onSelect }) {
   return (
-    <main className="home-screen" aria-label="Choose portfolio or explore">
-      <section className="carousel-stage">
+    <main className="home-screen home-screen-minimal" aria-label="Choose portfolio or explore">
+      <div className="selection-top-mark" aria-hidden="true">
+        <span style={{ '--logo-src': `url(${starLogo})` }} />
+      </div>
+
+      <section className="selection-guide" aria-hidden="true">
+        <p>select screen</p>
+        <span />
+      </section>
+
+      <section className="minimal-card-row" aria-label="Select screen">
         <button
-          className="side-bubble side-bubble-left"
+          className="selection-card selection-card-portfolio"
           type="button"
+          onMouseMove={handleSelectionCardMove}
           onClick={() => onSelect('portfolio')}
         >
-          <strong>Portfolio</strong>
-          <p>resume, projects, experience, links</p>
-          <img src={starMouthArt} alt="" aria-hidden="true" />
+          <span className="selection-card-art selection-card-art-portfolio">
+            <img src={starMouthArt} alt="" aria-hidden="true" />
+            <span
+              className="selection-card-logo selection-card-logo-large"
+              style={{ '--logo-src': `url(${starLogo})` }}
+              aria-hidden="true"
+            />
+          </span>
+          <span className="selection-card-title">Portfolio</span>
         </button>
 
-        <section className="center-cover" aria-label="Sebastian Michael Salazar">
-          <div className="cover-logo-badge" aria-hidden="true">
-            <span style={{ '--logo-src': `url(${starLogo})` }} />
-          </div>
-
-          <div className="cover-photo" aria-hidden="true">
-            <img src={centerStreet} alt="" />
-          </div>
-
-          <div className="cover-copy">
-            <small>choose a side to enter</small>
-          </div>
-        </section>
-
         <button
-          className="side-bubble side-bubble-right"
+          className="selection-card selection-card-explore"
           type="button"
+          onMouseMove={handleSelectionCardMove}
           onClick={() => onSelect('explore')}
         >
-          <strong>Explore</strong>
-          <p>visual notes, music, references, experiments</p>
-          <img src={starFaceArt} alt="" aria-hidden="true" />
+          <span className="selection-card-art selection-card-art-explore">
+            <img
+              className="selection-card-photo"
+              src={centerStreet}
+              alt=""
+              aria-hidden="true"
+            />
+            <img
+              className="selection-card-star"
+              src={starFaceArt}
+              alt=""
+              aria-hidden="true"
+            />
+            <span
+              className="selection-card-logo selection-card-logo-red"
+              style={{ '--logo-src': `url(${starLogo})` }}
+              aria-hidden="true"
+            />
+          </span>
+          <span className="selection-card-title">Explore the Site</span>
         </button>
       </section>
     </main>

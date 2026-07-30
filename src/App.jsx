@@ -1,888 +1,296 @@
-import { useEffect, useRef, useState } from 'react'
-import exploreSonicDj from './assets/explore-sonic-dj.jpg'
-import globeStarMark from './assets/globe-star-mark.jpg'
-import laptopPerson from './assets/laptop-person-clean.png'
-import linkedInHeadshot from './assets/linkedin-headshot.jpg'
-import starLogo from './assets/top-left-logo.png'
+import { useState } from 'react'
 import './App.css'
+import ogiqLogo from './assets/experience-ogiq.png'
+import quCasLogo from './assets/experience-quinnipiac-cas.png'
+import linkedInHeadshot from './assets/linkedin-headshot.jpg'
 
 const resumeUrl = `${import.meta.env.BASE_URL}resume_sms.pdf`
-const resumePreviewUrl = `${import.meta.env.BASE_URL}resume-preview.png`
 
-const routes = {
-  portfolio: {
-    eyebrow: 'portfolio route',
-    title: 'Portfolio',
-  },
-  explore: {
-    eyebrow: 'explore route',
-    title: 'Explore',
-  },
-}
+const exploreBlocks = [
+  { label: 'Portfolio', href: '#profile' },
+  { label: 'Experiments', href: '#projects' },
+  { label: 'Notes', href: '#salostack' },
+]
 
-const exploreCards = [
+const stackSkills = [
   {
-    id: 'visual-board',
-    title: 'visual board',
-    body: 'A place for references, scans, posters, fashion, old web texture, and weird little interface ideas.',
+    name: 'React',
+    logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg',
   },
   {
-    id: 'tools',
-    title: 'tool shelf',
-    body: 'Tiny experiments can live here later: playlists, cursor toys, calculators, notes, or whatever feels useful.',
+    name: 'JavaScript',
+    logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg',
   },
   {
-    id: 'notes',
-    title: 'process log',
-    body: 'A loose changelog for what the site is becoming, what inspired it, and what is still under construction.',
+    name: 'Python',
+    logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg',
+  },
+  {
+    name: 'Java',
+    logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/java/java-original.svg',
+  },
+  {
+    name: 'C++',
+    logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/cplusplus/cplusplus-original.svg',
+  },
+  {
+    name: 'SQL',
+    logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mysql/mysql-original.svg',
   },
 ]
 
-const storyFrames = [
-  { label: 'photo', detail: 'reference stills' },
-  { label: 'collage', detail: 'cut paper / scan' },
-  { label: 'draw', detail: 'marks and icons' },
-  { label: 'motion', detail: 'mini movie loops' },
-]
+function ProfileIcon({ type }) {
+  const icons = {
+    resume: (
+      <>
+        <path d="M7 3h7l4 4v14H7z" />
+        <path d="M14 3v5h5" />
+        <path d="M10 13h6" />
+        <path d="M10 17h5" />
+      </>
+    ),
+    location: (
+      <>
+        <path d="M12 21s7-5.2 7-11a7 7 0 0 0-14 0c0 5.8 7 11 7 11z" />
+        <circle cx="12" cy="10" r="2.4" />
+      </>
+    ),
+    language: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3.6 9h16.8" />
+        <path d="M3.6 15h16.8" />
+        <path d="M12 3c2 2.1 3.1 5.1 3.1 9S14 18.9 12 21" />
+        <path d="M12 3c-2 2.1-3.1 5.1-3.1 9s1.1 6.9 3.1 9" />
+      </>
+    ),
+    jobs: (
+      <>
+        <path d="M9 7V5.8A1.8 1.8 0 0 1 10.8 4h2.4A1.8 1.8 0 0 1 15 5.8V7" />
+        <path d="M5 7h14v11.5A1.5 1.5 0 0 1 17.5 20h-11A1.5 1.5 0 0 1 5 18.5z" />
+        <path d="M5 11.5h14" />
+        <path d="M10 12v1.5h4V12" />
+      </>
+    ),
+  }
 
-const warpGridLines = Array.from({ length: 19 }, (_, index) => index)
-
-const portfolioMenuItems = [
-  { label: 'About', target: 'portfolio-about' },
-  { label: 'Education', target: 'portfolio-education' },
-  { label: 'Experience', target: 'portfolio-experience' },
-  { label: 'Projects', target: 'portfolio-projects' },
-  { label: 'Contact', target: 'portfolio-contact' },
-]
-
-function MixedMediaField({ tone = 'light' }) {
   return (
-    <div className={`mixed-media-field mixed-media-field-${tone}`} aria-hidden="true">
-      <span className="media-scrap media-scrap-photo" />
-      <span className="media-scrap media-scrap-paper" />
-      <span className="media-scrap media-scrap-line" />
-      <span className="media-scrap media-scrap-tag">photo / collage / draw</span>
-      <span className="media-scrap media-scrap-frame" />
-    </div>
+    <span className="profile-info-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" focusable="false">
+        {icons[type]}
+      </svg>
+    </span>
   )
 }
 
-function Preloader({ progress, onSkip }) {
-  const isComplete = progress >= 100
+function SocialIcon({ type }) {
+  if (type === 'github') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.38 7.86 10.9.58.1.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18A11.1 11.1 0 0 1 12 6.03c.98 0 1.96.13 2.88.39 2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z" />
+      </svg>
+    )
+  }
 
   return (
-    <main
-      className={`preloader-screen ${isComplete ? 'preloader-screen-complete' : ''}`}
-      aria-label="Loading portfolio"
-    >
-      <section className="preloader-bubble" aria-label={`Loading ${progress}%`}>
-        <strong className="preloader-percent">
-          {progress}
-          <small>%</small>
-        </strong>
-        <span
-          className="preloader-logo"
-          style={{ '--logo-src': `url(${starLogo})` }}
-          aria-hidden="true"
-        />
-      </section>
-
-      <section className="preloader-intro-panel" aria-label="Portfolio introduction">
-        <div className="preloader-intro-copy">
-          <p>Hello, my name is</p>
-          <h1>Sebastian Michael Salazar</h1>
-          <strong>a computer science graduate.</strong>
-        </div>
-      </section>
-
-      <nav className="selection-footer-links preloader-footer-links" aria-label="Loading controls">
-        <button type="button" onClick={onSkip}>
-          Skip loading
-        </button>
-      </nav>
-    </main>
-  )
-}
-
-function handleSelectionCardMove(event) {
-  const bounds = event.currentTarget.getBoundingClientRect()
-  const x = ((event.clientX - bounds.left) / bounds.width) * 100
-  const y = ((event.clientY - bounds.top) / bounds.height) * 100
-
-  event.currentTarget.style.setProperty('--card-x', `${x}%`)
-  event.currentTarget.style.setProperty('--card-y', `${y}%`)
-}
-
-function handlePortfolioGridEnter(event) {
-  event.currentTarget.style.setProperty('--grid-speed', '6.5s')
-}
-
-function handlePortfolioGridLeave(event) {
-  event.currentTarget.style.removeProperty('--grid-speed')
-}
-
-function WarpGrid({
-  className = 'selection-warp-grid',
-  filterId = 'selection-warp-grid-filter',
-  scale = 24,
-}) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 420 280"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-    >
-      <defs>
-        <filter id={filterId}>
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.012 0.026"
-            numOctaves="2"
-            seed="8"
-            result="noise"
-          >
-            <animate
-              attributeName="baseFrequency"
-              dur="16s"
-              repeatCount="indefinite"
-              values="0.012 0.026;0.022 0.014;0.01 0.03;0.012 0.026"
-            />
-          </feTurbulence>
-          <feDisplacementMap
-            in="SourceGraphic"
-            in2="noise"
-            scale={scale}
-            xChannelSelector="R"
-            yChannelSelector="G"
-          />
-        </filter>
-      </defs>
-      <g filter={`url(#${filterId})`}>
-        {warpGridLines.map((line) => (
-          <line
-            key={`vertical-${line}`}
-            x1={line * 24}
-            x2={line * 24}
-            y1="-20"
-            y2="300"
-          />
-        ))}
-        {warpGridLines.map((line) => (
-          <line
-            key={`horizontal-${line}`}
-            x1="-20"
-            x2="440"
-            y1={line * 17}
-            y2={line * 17}
-          />
-        ))}
-      </g>
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.95v5.66H9.34V9h3.42v1.56h.05c.48-.91 1.64-1.86 3.37-1.86 3.6 0 4.27 2.37 4.27 5.46v6.29zM5.32 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.1 20.45H3.54V9H7.1v11.45z" />
     </svg>
   )
 }
 
-function SelectionScreen({ onSelect }) {
-  const [isInfoOpen, setIsInfoOpen] = useState(false)
-
-  return (
-    <main className="home-screen home-screen-minimal" aria-label="Choose portfolio or explore">
-      <button
-        className="selection-top-mark"
-        type="button"
-        onClick={() => setIsInfoOpen((currentValue) => !currentValue)}
-        aria-expanded={isInfoOpen}
-        aria-controls="selection-about-card"
-        aria-label="About this site"
-      >
-        <img src={globeStarMark} alt="" aria-hidden="true" />
-      </button>
-
-      {isInfoOpen && (
-        <section className="selection-about-card" id="selection-about-card">
-          <p>about</p>
-          <strong>Sebastian Salazar</strong>
-          <span>
-            Computer science student building toward software engineering with a site split
-            between work and experiments.
-          </span>
-          <span>
-            Portfolio is for resume, projects, experience, and recruiter links. Explore is
-            for visual ideas, tools, references, and weird little internet things.
-          </span>
-        </section>
-      )}
-
-      <section className="selection-guide" aria-hidden="true">
-        <p>select screen</p>
-        <span />
-      </section>
-
-      <section className="minimal-card-row" aria-label="Select screen">
-        <button
-          className="selection-card selection-card-portfolio"
-          type="button"
-          onMouseEnter={handlePortfolioGridEnter}
-          onMouseLeave={handlePortfolioGridLeave}
-          onMouseMove={handleSelectionCardMove}
-          onClick={() => onSelect('portfolio')}
-        >
-          <span className="selection-card-art selection-card-art-portfolio">
-            <WarpGrid />
-            <span
-              className="selection-card-logo selection-card-logo-large"
-              style={{ '--logo-src': `url(${starLogo})` }}
-              aria-hidden="true"
-            />
-          </span>
-          <span className="selection-card-title">Portfolio</span>
-        </button>
-
-        <button
-          className="selection-card selection-card-explore"
-          type="button"
-          onMouseMove={handleSelectionCardMove}
-          onClick={() => onSelect('explore')}
-        >
-          <span className="selection-card-art selection-card-art-explore">
-            <img
-              className="selection-card-photo"
-              src={exploreSonicDj}
-              alt=""
-              aria-hidden="true"
-            />
-            <span
-              className="selection-card-logo selection-card-logo-red"
-              style={{ '--logo-src': `url(${starLogo})` }}
-              aria-hidden="true"
-            />
-          </span>
-          <span className="selection-card-title">Explore the Site</span>
-        </button>
-      </section>
-
-      <nav className="selection-footer-links" aria-label="Profile links">
-        <a href={resumeUrl} target="_blank" rel="noreferrer">
-          resume
-        </a>
-        <a href="https://www.linkedin.com/in/smscs/" target="_blank" rel="noreferrer">
-          linkedin
-        </a>
-        <a href="https://github.com/sms-cs" target="_blank" rel="noreferrer">
-          github
-        </a>
-      </nav>
-    </main>
-  )
-}
-
-function ResumeModal({ onClose }) {
-  return (
-    <div className="resume-modal" role="dialog" aria-modal="true" aria-label="Resume preview">
-      <div className="resume-modal-card">
-        <div className="resume-modal-top">
-          <p>resume preview</p>
-          <button type="button" onClick={onClose}>
-            close
-          </button>
-        </div>
-
-        <img src={resumePreviewUrl} alt="Sebastian Salazar resume preview" />
-
-        <div className="resume-modal-actions">
-          <a href={resumeUrl} target="_blank" rel="noreferrer">
-            open pdf -&gt;
-          </a>
-          <a href={resumeUrl} download>
-            download -&gt;
-          </a>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function DuckFollower() {
-  const duckRef = useRef(null)
-
-  useEffect(() => {
-    const duck = duckRef.current
-
-    if (!duck) return undefined
-
-    const current = {
-      x: window.innerWidth * 0.72,
-      y: window.innerHeight * 0.58,
-    }
-    const target = { ...current }
-    let animationFrame = 0
-
-    function updateDuckPosition() {
-      current.x += (target.x - current.x) * 0.14
-      current.y += (target.y - current.y) * 0.14
-
-      duck.style.setProperty('--duck-x', `${current.x}px`)
-      duck.style.setProperty('--duck-y', `${current.y}px`)
-      duck.style.setProperty('--duck-flip', target.x < current.x ? '-1' : '1')
-
-      animationFrame = window.requestAnimationFrame(updateDuckPosition)
-    }
-
-    function handlePointerMove(event) {
-      target.x = event.clientX
-      target.y = event.clientY
-    }
-
-    duck.style.setProperty('--duck-x', `${current.x}px`)
-    duck.style.setProperty('--duck-y', `${current.y}px`)
-    window.addEventListener('pointermove', handlePointerMove)
-    animationFrame = window.requestAnimationFrame(updateDuckPosition)
-
-    return () => {
-      window.removeEventListener('pointermove', handlePointerMove)
-      window.cancelAnimationFrame(animationFrame)
-    }
-  }, [])
-
-  return (
-    <div className="duck-follower" ref={duckRef} aria-hidden="true">
-      <span className="duck-shadow" />
-      <span className="duck-tail" />
-      <span className="duck-body">
-        <i className="duck-wing" />
-        <i className="duck-foot duck-foot-left" />
-        <i className="duck-foot duck-foot-right" />
-      </span>
-      <span className="duck-head">
-        <i className="duck-eye" />
-        <i className="duck-beak" />
-      </span>
-    </div>
-  )
-}
-
-function SebGptWidget() {
-  const [isOpen, setIsOpen] = useState(false)
-  const [draft, setDraft] = useState('')
-  const [messages, setMessages] = useState([])
-  const replyTimers = useRef([])
-
-  useEffect(() => {
-    const timers = replyTimers.current
-
-    return () => {
-      timers.forEach((timer) => window.clearTimeout(timer))
-    }
-  }, [])
-
-  function handleSubmit(event) {
-    event.preventDefault()
-
-    const messageText = draft.trim()
-
-    if (!messageText) return
-
-    const userId = window.crypto?.randomUUID?.() ?? `user-${Date.now()}`
-    const replyId = window.crypto?.randomUUID?.() ?? `reply-${Date.now()}`
-
-    setMessages((currentMessages) => [
-      ...currentMessages,
-      { id: userId, role: 'user', text: messageText },
-      { id: replyId, role: 'bot', text: 'thinking', isThinking: true },
-    ])
-    setDraft('')
-
-    const timer = window.setTimeout(() => {
-      setMessages((currentMessages) =>
-        currentMessages.map((message) =>
-          message.id === replyId
-            ? { ...message, text: 'your mom', isThinking: false }
-            : message,
-        ),
-      )
-    }, 900)
-
-    replyTimers.current.push(timer)
-  }
-
-  return (
-    <aside className={`sebgpt-widget ${isOpen ? 'sebgpt-widget-open' : ''}`}>
-      {isOpen && (
-        <section className="sebgpt-panel" aria-label="SEBGPT chat">
-          <header className="sebgpt-header">
-            <div>
-              <strong>SEBGPT</strong>
-              <span>totally useful assistant</span>
-            </div>
-            <button type="button" onClick={() => setIsOpen(false)} aria-label="Close SEBGPT">
-              close
-            </button>
-          </header>
-
-          <div className="sebgpt-messages" aria-live="polite">
-            {messages.length === 0 ? (
-              <p className="sebgpt-empty">send a message.</p>
-            ) : (
-              messages.map((message) => (
-                <p
-                  className={`sebgpt-message sebgpt-message-${message.role} ${
-                    message.isThinking ? 'sebgpt-message-thinking' : ''
-                  }`}
-                  key={message.id}
-                >
-                  {message.text}
-                </p>
-              ))
-            )}
-          </div>
-
-          <form className="sebgpt-form" onSubmit={handleSubmit}>
-            <input
-              aria-label="Message SEBGPT"
-              onChange={(event) => setDraft(event.target.value)}
-              placeholder="say something"
-              value={draft}
-            />
-            <button type="submit">send</button>
-          </form>
-        </section>
-      )}
-
-      <button
-        className="sebgpt-bubble"
-        type="button"
-        onClick={() => setIsOpen((currentValue) => !currentValue)}
-        aria-label={isOpen ? 'Close SEBGPT' : 'Open SEBGPT'}
-      >
-        SEBGPT
-      </button>
-    </aside>
-  )
-}
-
-function BananaRainWidget() {
-  const [isVisible, setIsVisible] = useState(true)
-  const [bananas, setBananas] = useState([])
-  const rainTimer = useRef(null)
-
-  useEffect(() => {
-    return () => window.clearTimeout(rainTimer.current)
-  }, [])
-
-  function startBananaRain() {
-    const nextBananas = Array.from({ length: 34 }, (_, index) => ({
-      id: `${Date.now()}-${index}`,
-      delay: Math.random() * 0.85,
-      duration: 2.5 + Math.random() * 1.45,
-      left: Math.random() * 100,
-      rotate: -80 + Math.random() * 160,
-      size: 24 + Math.random() * 18,
-      sway: -60 + Math.random() * 120,
-    }))
-
-    setBananas(nextBananas)
-    window.clearTimeout(rainTimer.current)
-    rainTimer.current = window.setTimeout(() => setBananas([]), 4400)
-  }
-
-  return (
-    <>
-      {bananas.length > 0 && (
-        <div className="banana-rain-layer" aria-hidden="true">
-          {bananas.map((banana) => (
-            <span
-              key={banana.id}
-              className="banana-drop"
-              style={{
-                '--banana-delay': `${banana.delay}s`,
-                '--banana-duration': `${banana.duration}s`,
-                '--banana-left': `${banana.left}%`,
-                '--banana-rotate': `${banana.rotate}deg`,
-                '--banana-size': `${banana.size}px`,
-                '--banana-sway': `${banana.sway}px`,
-              }}
-            >
-              🍌
-            </span>
-          ))}
-        </div>
-      )}
-
-      {isVisible && (
-        <aside className="banana-popup" aria-label="Banana rain popup">
-          <button
-            className="banana-popup-close"
-            type="button"
-            onClick={() => setIsVisible(false)}
-            aria-label="Close banana popup"
-          >
-            x
-          </button>
-          <button className="banana-popup-action" type="button" onClick={startBananaRain}>
-            <span>break glass</span>
-            banana rain
-          </button>
-        </aside>
-      )}
-    </>
-  )
-}
-
-function handlePortfolioAboutMove(event) {
-  const bounds = event.currentTarget.getBoundingClientRect()
-  const x = ((event.clientX - bounds.left) / bounds.width - 0.5) * 2
-  const y = ((event.clientY - bounds.top) / bounds.height - 0.5) * 2
-
-  event.currentTarget.style.setProperty('--about-x', x.toFixed(3))
-  event.currentTarget.style.setProperty('--about-y', y.toFixed(3))
-}
-
-function handlePortfolioAboutLeave(event) {
-  event.currentTarget.style.setProperty('--about-x', '0')
-  event.currentTarget.style.setProperty('--about-y', '0')
-}
-
-function PortfolioRoute({ onBack }) {
-  const [isAboutModalOpen, setIsAboutModalOpen] = useState(false)
-  const [isPortfolioMenuOpen, setIsPortfolioMenuOpen] = useState(false)
-
-  function handlePortfolioMenuSelect(target) {
-    setIsPortfolioMenuOpen(false)
-    document.getElementById(target)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
-
-  return (
-    <>
-      <span className="portfolio-top-mark" aria-hidden="true">
-        <span
-          className="portfolio-top-logo"
-          style={{ '--logo-src': `url(${starLogo})` }}
-        />
-      </span>
-
-      <section className="portfolio-grid-room" aria-label="Portfolio cover">
-        <WarpGrid
-          className="portfolio-page-warp-grid"
-          filterId="portfolio-page-warp-grid-filter"
-          scale={34}
-        />
-        <div className="portfolio-intro-panel">
-          <div className="portfolio-cover-meta">
-            <span>Y 2026</span>
-            <span>Sebastian Michael Salazar</span>
-            <span>Quinnipiac University</span>
-          </div>
-          <h1>Portfolio</h1>
-          <strong>Computer Science graduate from Quinnipiac University.</strong>
-          <div className="portfolio-intro-actions">
-            <a href={resumeUrl} target="_blank" rel="noreferrer">
-              View Resume
-            </a>
-            <button type="button">Contact Me</button>
-          </div>
-        </div>
-      </section>
-
-      <div className="portfolio-frame-shell" aria-hidden="true" />
-
-      <section
-        className="portfolio-card-section"
-        id="portfolio-about"
-        onMouseMove={handlePortfolioAboutMove}
-        onMouseLeave={handlePortfolioAboutLeave}
-      >
-        <article className="portfolio-mini-card portfolio-profile-card">
-          <div className="portfolio-photo-frame">
-            <img src={linkedInHeadshot} alt="Sebastian Salazar" />
-          </div>
-          <span>01 About</span>
-          <h2>Sebastian Salazar</h2>
-          <p>
-            Recent Computer Science graduate focused on software development,
-            cybersecurity, and practical full-stack/AI projects.
-          </p>
-          <button
-            className="portfolio-card-link"
-            type="button"
-            onClick={() => setIsAboutModalOpen(true)}
-          >
-            open about
-          </button>
-        </article>
-
-        <article className="portfolio-mini-card portfolio-summary-card" id="portfolio-education">
-          <span>02 Education</span>
-          <h2>Quinnipiac University</h2>
-          <p>
-            Graduated from Quinnipiac University with a Bachelor of Science in Computer
-            Science.
-          </p>
-          <div className="portfolio-education-lines" aria-label="Education details">
-            <span>Quinnipiac University</span>
-            <span>B.S. Computer Science</span>
-            <span>2022 - 2026</span>
-          </div>
-          <div className="portfolio-card-tags" aria-label="Portfolio focus areas">
-            <span>Graduated</span>
-            <span>Computer Science</span>
-            <span>2026</span>
-          </div>
-        </article>
-      </section>
-
-      <section className="portfolio-detail-sections" aria-label="Portfolio sections">
-        <article className="portfolio-detail-section" id="portfolio-experience">
-          <header>
-            <span>03</span>
-            <h2>Experience</h2>
-          </header>
-          <div className="portfolio-detail-copy">
-            <p>
-              Internship and professional experience will live here. For now this
-              section is a clean placeholder for roles, responsibilities, and impact.
-            </p>
-            <dl className="portfolio-detail-list">
-              <div>
-                <dt>Focus</dt>
-                <dd>Software engineering, cybersecurity, full-stack systems</dd>
-              </div>
-              <div>
-                <dt>Status</dt>
-                <dd>Seeking internship and entry-level opportunities</dd>
-              </div>
-            </dl>
-          </div>
-        </article>
-
-        <article className="portfolio-detail-section" id="portfolio-projects">
-          <header>
-            <span>04</span>
-            <h2>Projects</h2>
-          </header>
-          <div className="portfolio-detail-copy">
-            <p>
-              Project cards can go here next: Java, Python, React, Flask, SQL,
-              Arduino, AI experiments, and TCP/IP networking work.
-            </p>
-            <div className="portfolio-project-strip" aria-label="Project placeholders">
-              <span>Full-stack app</span>
-              <span>AI tool</span>
-              <span>Networking lab</span>
-            </div>
-          </div>
-        </article>
-
-        <article className="portfolio-detail-section" id="portfolio-contact">
-          <header>
-            <span>05</span>
-            <h2>Contact</h2>
-          </header>
-          <div className="portfolio-detail-copy">
-            <p>
-              Open to internships, software engineering work, and projects where
-              practical code meets strong visual direction.
-            </p>
-            <div className="portfolio-contact-links" aria-label="Contact links">
-              <a href="https://www.linkedin.com/in/smscs/" target="_blank" rel="noreferrer">
-                LinkedIn
-              </a>
-              <a href="https://github.com/sms-cs" target="_blank" rel="noreferrer">
-                GitHub
-              </a>
-              <a href={resumeUrl} target="_blank" rel="noreferrer">
-                Resume
-              </a>
-            </div>
-          </div>
-        </article>
-      </section>
-
-      <button className="portfolio-bottom-back" type="button" onClick={onBack}>
-        <span className="portfolio-control-icon" aria-hidden="true">&larr;</span>
-        <span className="portfolio-control-label">back to selection</span>
-      </button>
-
-      <aside className={`portfolio-section-menu ${isPortfolioMenuOpen ? 'portfolio-section-menu-open' : ''}`}>
-        <button
-          className="portfolio-section-trigger"
-          type="button"
-          onClick={() => setIsPortfolioMenuOpen((currentValue) => !currentValue)}
-          aria-expanded={isPortfolioMenuOpen}
-        >
-          <span className="portfolio-control-label">scroll to continue</span>
-          <span className="portfolio-control-icon" aria-hidden="true">&uarr;</span>
-        </button>
-
-        {isPortfolioMenuOpen && (
-          <nav className="portfolio-section-list" aria-label="Portfolio sections">
-            {portfolioMenuItems.map((item) => (
-              <button
-                key={item.label}
-                type="button"
-                onClick={() => handlePortfolioMenuSelect(item.target)}
-              >
-                {item.label}
-              </button>
-            ))}
-          </nav>
-        )}
-      </aside>
-
-      {isAboutModalOpen && (
-        <div className="portfolio-about-modal-layer" role="presentation">
-          <section className="portfolio-about-modal" role="dialog" aria-modal="true" aria-label="About page">
-            <button
-              className="portfolio-about-modal-close"
-              type="button"
-              onClick={() => setIsAboutModalOpen(false)}
-              aria-label="Close about page"
-            >
-              close
-            </button>
-            <p>01 About</p>
-            <h2>Sebastian Salazar</h2>
-            <div className="portfolio-about-modal-empty">
-              <span>
-                Recent Computer Science graduate from Quinnipiac University and incoming
-                M.S. Cybersecurity student focused on software development, cybersecurity,
-                and practical full-stack/AI projects.
-              </span>
-            </div>
-          </section>
-        </div>
-      )}
-    </>
-  )
-}
-
-function ExploreRoute() {
-  return (
-    <section className="route-content explore-content">
-      <nav className="route-nav explore-nav" aria-label="Explore sections">
-        <a href="#visuals">Visuals</a>
-        <a href="#tools">Tools</a>
-        <a href="#notes">Notes</a>
-      </nav>
-
-      <header className="explore-hero">
-        <div>
-          <p>explore / under construction</p>
-          <h1>Nothing to see yet, but the room is open.</h1>
-        </div>
-        <img src={laptopPerson} alt="" aria-hidden="true" />
-      </header>
-
-      <section className="mixed-story" id="visuals" aria-label="Mixed media story direction">
-        <div className="mixed-story-copy">
-          <p>mixed media direction</p>
-          <h2>Build the site like a mini movie you keep replaying.</h2>
-          <span>
-            Blend photography, collage, illustration, motion, and little interface toys into
-            a story that still points back to the work.
-          </span>
-        </div>
-
-        <div className="story-reel" aria-label="Mixed media ingredients">
-          {storyFrames.map((frame) => (
-            <article key={frame.label} className={`story-frame story-frame-${frame.label}`}>
-              <strong>{frame.label}</strong>
-              <span>{frame.detail}</span>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <div className="explore-grid">
-        {exploreCards.map((card, index) => (
-          <article key={card.title} id={card.id} className="explore-card">
-            <span>{String(index + 1).padStart(2, '0')}</span>
-            <h2>{card.title}</h2>
-            <p>{card.body}</p>
-          </article>
-        ))}
-      </div>
-    </section>
-  )
-}
-
-function RouteScreen({ route, onBack }) {
-  const routeContent = routes[route]
+export default function App() {
   const [isResumeOpen, setIsResumeOpen] = useState(false)
 
   return (
-    <main className={`route-screen route-screen-${route}`} aria-label={`${routeContent.title} page`}>
-      {route === 'explore' && (
-        <>
-          <span
-            className="site-mark"
-            style={{ '--logo-src': `url(${starLogo})` }}
-            aria-hidden="true"
-          />
-          <MixedMediaField tone={route} />
-        </>
+    <main className="home-shell" aria-label="Sebastian Michael Salazar portfolio">
+      <section className="bento-grid" aria-label="Portfolio sections">
+        <article className="bento-card tile-profile" id="profile">
+          <button className="profile-resume-button" type="button" onClick={() => setIsResumeOpen(true)}>
+            <ProfileIcon type="resume" />
+            <span>Resume</span>
+          </button>
+          <div className="profile-photo">
+            <img src={linkedInHeadshot} alt="Sebastian Michael Salazar" />
+          </div>
+          <div className="profile-copy">
+            <h2 className="profile-name">Sebastian Michael Salazar</h2>
+            <p className="profile-summary">
+              Recent Computer Science graduate finishing my Master's in Cybersecurity.
+            </p>
+          </div>
+          <div className="profile-info-list" aria-label="Profile details">
+            <div className="profile-info-row">
+              <ProfileIcon type="location" />
+              <span>New York</span>
+            </div>
+            <div className="profile-info-row">
+              <ProfileIcon type="language" />
+              <span>English and Spanish</span>
+            </div>
+            <div className="profile-info-row">
+              <ProfileIcon type="jobs" />
+              <span>Looking for software engineering and cybersecurity roles</span>
+            </div>
+          </div>
+          <div className="profile-socials" aria-label="Social links">
+            <a href="https://github.com/sms-cs" target="_blank" rel="noreferrer" aria-label="GitHub">
+              <SocialIcon type="github" />
+            </a>
+            <a href="https://www.linkedin.com/in/smscs/" target="_blank" rel="noreferrer" aria-label="LinkedIn">
+              <SocialIcon type="linkedin" />
+            </a>
+          </div>
+        </article>
+
+        <article className="bento-card tile-about" id="about">
+          <p className="eyebrow">About</p>
+          <h2>Aspiring software engineer building useful systems with personality.</h2>
+          <p>
+            Recent Computer Science graduate from Quinnipiac University and incoming
+            M.S. Cybersecurity student focused on software development, cybersecurity,
+            and practical full-stack projects.
+          </p>
+        </article>
+
+        <article className="bento-card tile-stack" id="stack">
+          <div className="stack-heading">
+            <div className="stack-label">
+              <span className="stack-logo" aria-hidden="true">
+                <span />
+                <span />
+                <span />
+              </span>
+              <span>My Stacks</span>
+            </div>
+          </div>
+          <div className="stack-grid" aria-label="Technology stack skills">
+            {stackSkills.map((skill) => (
+              <div className="stack-skill" key={skill.name}>
+                <span className="skill-icon" aria-hidden="true">
+                  <img src={skill.logo} alt="" loading="lazy" />
+                </span>
+                <span>{skill.name}</span>
+              </div>
+            ))}
+          </div>
+          <button className="stack-action" type="button">
+            View Tech Stack
+          </button>
+        </article>
+
+        <article className="bento-card tile-projects" id="projects">
+          <div className="project-heading">
+            <div className="project-label">
+              <span className="project-logo" aria-hidden="true">
+                <span />
+                <span />
+              </span>
+              <span>Projects</span>
+            </div>
+          </div>
+          <div className="project-carousel" aria-label="Project preview carousel">
+            <div className="project-track">
+              <span />
+              <span />
+              <span />
+              <span />
+              <span />
+              <span />
+              <span />
+              <span />
+            </div>
+          </div>
+          <button className="project-action" type="button">
+            View All Projects
+          </button>
+        </article>
+
+        <article className="bento-card tile-work" id="work">
+          <div className="experience-heading">
+            <div className="experience-label">
+              <span className="experience-logo" aria-hidden="true">
+                <span />
+                <span />
+              </span>
+              <span>Experience</span>
+            </div>
+          </div>
+          <div className="experience-list" aria-label="Recent work experience">
+            <div className="experience-item">
+              <span className="experience-mark" aria-hidden="true">
+                <img src={ogiqLogo} alt="" />
+              </span>
+              <div>
+                <h3>OGiQ Summer Analyst</h3>
+                <p>Options Group - Internship</p>
+              </div>
+              <time>Jun 2025 - Aug 2025</time>
+            </div>
+            <div className="experience-item">
+              <span className="experience-mark" aria-hidden="true">
+                <img src={quCasLogo} alt="" />
+              </span>
+              <div>
+                <h3>Undergraduate Research Assistant</h3>
+                <p>Quinnipiac University College of Arts & Sciences</p>
+              </div>
+              <time>Nov 2024 - Jan 2025</time>
+            </div>
+          </div>
+          <a className="experience-action" href="https://www.linkedin.com/in/smscs/" target="_blank" rel="noreferrer">
+            View LinkedIn
+          </a>
+        </article>
+
+        <div className="bento-card tile-blank" aria-hidden="true" />
+
+        <article className="bento-card tile-salostack" id="salostack">
+          <p className="eyebrow">Salostack Involvement</p>
+          <h2>&nbsp;</h2>
+          <p>&nbsp;</p>
+        </article>
+
+        <article className="bento-card tile-explore" id="explore">
+          <p className="eyebrow">Explore the Site</p>
+          <h2>Blocks that can become separate routes later.</h2>
+          <div className="explore-links" aria-label="Explore shortcuts">
+            {exploreBlocks.map((block) => (
+              <a href={block.href} key={block.label}>
+                {block.label}
+              </a>
+            ))}
+          </div>
+        </article>
+
+        <article className="bento-card tile-together" id="contact">
+          <p className="eyebrow">Let's Work Together</p>
+          <h2>Open to internships, projects, and software opportunities.</h2>
+          <a className="contact-button" href="https://www.linkedin.com/in/smscs/" target="_blank" rel="noreferrer">
+            Contact me
+          </a>
+        </article>
+      </section>
+
+      {isResumeOpen && (
+        <div className="resume-modal-layer" role="presentation">
+          <section className="resume-modal" role="dialog" aria-modal="true" aria-label="Resume preview">
+            <header className="resume-modal-header">
+              <div>
+                <p>Resume Preview</p>
+                <h2>Sebastian Michael Salazar</h2>
+              </div>
+              <button className="resume-modal-close" type="button" onClick={() => setIsResumeOpen(false)}>
+                Close
+              </button>
+            </header>
+            <iframe className="resume-preview" title="Sebastian Salazar resume preview" src={resumeUrl} />
+            <a className="resume-download" href={resumeUrl} download="Sebastian-Salazar-Resume.pdf">
+              Download Resume
+            </a>
+          </section>
+        </div>
       )}
-
-      {route === 'portfolio' ? (
-        <PortfolioRoute onBack={onBack} />
-      ) : (
-        <ExploreRoute />
-      )}
-
-      {route === 'explore' && <DuckFollower />}
-      {route === 'explore' && <SebGptWidget />}
-      {route === 'explore' && <BananaRainWidget />}
-
-      {route === 'explore' && (
-        <button className="back-orbit" type="button" onClick={onBack}>
-          <span aria-hidden="true" />
-          back to selection
-        </button>
-      )}
-
-      {isResumeOpen && <ResumeModal onClose={() => setIsResumeOpen(false)} />}
     </main>
   )
 }
-
-function App() {
-  const [progress, setProgress] = useState(0)
-  const [isLoaded, setIsLoaded] = useState(false)
-  const [selectedRoute, setSelectedRoute] = useState(null)
-
-  useEffect(() => {
-    const loader = window.setInterval(() => {
-      setProgress((currentProgress) => {
-        const nextProgress = Math.min(100, currentProgress + (currentProgress < 84 ? 2 : 1))
-
-        if (nextProgress === 100) {
-          window.clearInterval(loader)
-          window.setTimeout(() => setIsLoaded(true), 980)
-        }
-
-        return nextProgress
-      })
-    }, 95)
-
-    return () => window.clearInterval(loader)
-  }, [])
-
-  if (!isLoaded) {
-    return (
-      <Preloader
-        progress={progress}
-        onSkip={() => {
-          setProgress(100)
-          setIsLoaded(true)
-        }}
-      />
-    )
-  }
-
-  if (selectedRoute) {
-    return <RouteScreen route={selectedRoute} onBack={() => setSelectedRoute(null)} />
-  }
-
-  return <SelectionScreen onSelect={setSelectedRoute} />
-}
-
-export default App
